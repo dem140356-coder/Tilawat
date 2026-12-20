@@ -1,0 +1,21 @@
+{
+  "name": "tilawat-hifz-apk",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tilawat aur Hifz - Android APK (Capacitor)",
+  "scripts": {
+    "fonts": "node scripts/fetch-fonts.mjs",
+    "android:add": "cap add android && node scripts/patch-android.mjs && cap sync android",
+    "apk": "cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/app": "^6.0.2",
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/filesystem": "^6.0.2",
+    "@capacitor/share": "^6.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0"
+  }
+}

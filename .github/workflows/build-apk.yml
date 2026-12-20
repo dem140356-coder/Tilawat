@@ -1,0 +1,69 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main, master]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install npm packages
+        run: npm install --no-audit --no-fund
+
+      - name: Bundle fonts (optional, works offline in the app)
+        run: node scripts/fetch-fonts.mjs
+        continue-on-error: true
+
+      - name: Create Android project
+        run: npx cap add android
+
+      - name: Patch Android project (background service, permissions, icons)
+        run: node scripts/patch-android.mjs
+        env:
+          GITHUB_RUN_NUMBER: ${{ github.run_number }}
+
+      - name: Sync web files
+        run: npx cap sync android
+
+      - name: Build APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Rename APK
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/Tilawat-Hifz.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Tilawat-Hifz-APK
+          path: dist/Tilawat-Hifz.apk
+          if-no-files-found: error
+
+      - name: Attach APK to GitHub Release (only for tags like v1.0)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/Tilawat-Hifz.apk

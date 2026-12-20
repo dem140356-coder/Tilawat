@@ -1,0 +1,8 @@
+{
+  "appId": "app.tilawat.hifz",
+  "appName": "Tilawat aur Hifz",
+  "webDir": "www",
+  "backgroundColor": "#080e26",
+  "server": { "androidScheme": "https" },
+  "android": { "backgroundColor": "#080e26", "allowMixedContent": false }
+}
